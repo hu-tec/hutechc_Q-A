@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>커뮤니티 Q&A 반응형 최종 샘플</title>
+<style>
+:root{
+  --bg:#fff;
+  --text:#172033;
+  --muted:#7a8492;
+  --line:#e7e9ee;
+  --soft:#f7f8fa;
+  --accent:#a6152b;
+  --q:#fbf6e8;
+  --a:#f6f8fb;
+  --gold:#f1e8d7;
+  --blue:#eaf2fb;
+  --green:#eaf7ef;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,"Noto Sans KR",sans-serif;
+}
+button{font:inherit}
+.community-shell{
+  width:min(1440px,96vw);
+  margin:0 auto;
+  padding:34px 0 70px;
+}
+
+/* HEADER */
+.community-title{
+  text-align:center;
+  padding:10px 0 24px;
+}
+.community-title h1{
+  margin:0;
+  font-size:34px;
+  font-weight:700;
+}
+.community-title p{
+  margin:10px 0 0;
+  color:var(--muted);
+  font-size:12px;
+}
+
+/* 1차 메뉴 - 클릭 가능 */
+.primary-menu{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  border-bottom:1px solid var(--line);
+}
+.primary-menu button{
+  min-height:58px;
+  border:0;
+  background:#fff;
+  color:#8b93a1;
+  cursor:pointer;
+  font-size:14px;
+}
+.primary-menu button.active{
+  color:var(--accent);
+  font-weight:600;
+  border:1px solid var(--accent);
+  border-bottom-color:#fff;
+  margin-bottom:-1px;
+}
+
+/* 2차 메뉴 - 클릭 가능 */
+.secondary-menu{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:18px 0 14px;
+  border-bottom:1px solid var(--line);
+}
+.secondary-menu button,
+.tertiary-menu button{
+  border:0;
+  border-radius:999px;
+  padding:8px 14px;
+  background:#f3f4f6;
+  color:#5f6876;
+  cursor:pointer;
+  font-size:12px;
+  transition:.15s ease;
+}
+.secondary-menu button.active{
+  background:var(--accent);
+  color:#fff;
+  font-weight:600;
+}
+
+/* 3차 메뉴 - 클릭 가능 */
+.tertiary-wrap{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 0 18px;
+  border-bottom:1px solid var(--line);
+}
+.tertiary-label{
+  color:#c0c5cf;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.04em;
+  flex:none;
+}
+.tertiary-menu{
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+}
+.tertiary-menu button{
+  background:#fff;
+  border:1px solid #dfe3e8;
+}
+.tertiary-menu button.active{
+  background:#17182b;
+  color:#fff;
+  border-color:#17182b;
+}
+
+/* BOARD */
+.qa-board{
+  margin-top:22px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  overflow:hidden;
+}
+.qa-head,.qa-row{
+  display:grid;
+  grid-template-columns:70px 250px minmax(320px,1fr) 120px 120px 80px 85px;
+  align-items:center;
+}
+.qa-head{
+  background:#f7f6f2;
+  color:#777;
+  font-size:10px;
+}
+.qa-head>div,.qa-row>div{
+  padding:13px 14px;
+  min-width:0;
+}
+.qa-row{
+  border-top:1px solid var(--line);
+  font-size:13px;
+  cursor:pointer;
+}
+.qa-row:hover{background:#fcfbf8}
+.no{text-align:center;color:#777}
+.category-cell{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  white-space:nowrap;
+}
+.cat{
+  display:inline-flex;
+  padding:5px 8px;
+  border-radius:999px;
+  font-size:9px;
+  line-height:1;
+}
+.cat.big{background:var(--gold);color:#77591f}
+.cat.mid{background:var(--blue);color:#4a6f94}
+.cat.small{background:var(--green);color:#527d61}
+.title-cell{
+  font-size:14px;
+  font-weight:400;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.file,.views{white-space:nowrap}
+
+/* 상세 - 중복 제목 영역 제거 */
+.qa-detail{
+  display:none;
+  border-top:1px solid var(--line);
+  background:#fff;
+  padding:14px 0;
+}
+.qa-detail.open{display:block}
+
+/* 질문/답변 모두 약간 안쪽으로 밀어 구분 */
+.qa-block{
+  display:grid;
+  grid-template-columns:58px 1fr;
+  gap:14px;
+  padding:18px 22px;
+  margin-left:22px;
+  margin-right:22px;
+  border-radius:12px;
+}
+.qa-block + .qa-block{
+  margin-top:10px;
+}
+.qa-block.question{
+  background:var(--q);
+  border-left:3px solid #d7b468;
+}
+.qa-block.answer{
+  background:var(--a);
+  border-left:3px solid #9fb3c8;
+}
+.qa-icon{
+  width:42px;
+  height:42px;
+  border-radius:13px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#fff;
+  border:1px solid var(--line);
+  font-size:18px;
+}
+.qa-content-header{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:8px;
+}
+.qa-content-header h3{
+  margin:0;
+  font-size:14px;
+  font-weight:600;
+}
+.inline-info,
+.attach-inline{
+  color:#6f7782;
+  font-size:11px;
+}
+.qa-content p{
+  margin:0;
+  color:#4f5661;
+  font-size:13px;
+  line-height:1.75;
+}
+.qa-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:8px;
+  padding:12px 22px 2px;
+}
+.qa-actions button{
+  border:1px solid var(--line);
+  background:#fff;
+  border-radius:999px;
+  padding:7px 12px;
+  font-size:11px;
+  cursor:pointer;
+}
+
+/* 글쓰기 툴바 */
+.qa-toolbar{
+  display:flex;
+  justify-content:flex-end;
+  margin-top:18px;
+}
+.btn-write{
+  border:0;
+  background:var(--accent);
+  color:#fff;
+  border-radius:999px;
+  padding:11px 20px;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+}
+.btn-write:hover{opacity:.92}
+
+/* 답변 대기중 표시 */
+.qa-block.answer.pending p{
+  color:#9aa2ad;
+  font-style:italic;
+}
+
+/* 글쓰기 모달 */
+.qa-write-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(15,20,30,.5);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  z-index:100;
+}
+.qa-write-overlay.open{display:flex}
+.qa-write-modal{
+  background:#fff;
+  width:min(600px,100%);
+  max-height:88vh;
+  overflow-y:auto;
+  border-radius:16px;
+  padding:28px;
+}
+.qa-write-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:18px;
+}
+.qa-write-head h2{
+  margin:0;
+  font-size:18px;
+}
+.qa-write-close{
+  border:0;
+  background:transparent;
+  font-size:20px;
+  line-height:1;
+  color:#9aa2ad;
+  cursor:pointer;
+}
+.qa-field{
+  margin-bottom:14px;
+}
+.qa-field label{
+  display:block;
+  margin-bottom:6px;
+  font-size:12px;
+  font-weight:600;
+  color:#5f6876;
+}
+.qa-field-row{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+.qa-field input[type="text"],
+.qa-field input[type="file"],
+.qa-field textarea{
+  width:100%;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:10px 12px;
+  font-size:13px;
+  font-family:inherit;
+  color:var(--text);
+}
+.qa-field textarea{
+  min-height:110px;
+  resize:vertical;
+}
+.qa-write-footer{
+  display:flex;
+  justify-content:flex-end;
+  gap:8px;
+  margin-top:20px;
+}
+.qa-write-footer button{
+  border-radius:999px;
+  padding:10px 18px;
+  font-size:13px;
+  cursor:pointer;
+}
+.qa-write-footer .btn-cancel{
+  border:1px solid var(--line);
+  background:#fff;
+  color:#5f6876;
+}
+.qa-write-footer .btn-submit{
+  border:0;
+  background:var(--accent);
+  color:#fff;
+  font-weight:600;
+}
+
+/* 태블릿 */
+@media(max-width:1100px){
+  .primary-menu{
+    grid-template-columns:repeat(5,minmax(140px,1fr));
+    overflow-x:auto;
+  }
+  .qa-board{overflow-x:auto}
+  .qa-head,.qa-row{min-width:1080px}
+}
+
+/* 모바일 */
+@media(max-width:760px){
+  .community-shell{width:94vw}
+  .community-title h1{font-size:28px}
+
+  .primary-menu{
+    display:flex;
+    overflow-x:auto;
+    scrollbar-width:thin;
+  }
+  .primary-menu button{
+    min-width:135px;
+    flex:none;
+  }
+
+  .secondary-menu,
+  .tertiary-menu{
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    padding-bottom:4px;
+    scrollbar-width:thin;
+  }
+  .secondary-menu button,
+  .tertiary-menu button{
+    flex:none;
+  }
+
+  .tertiary-wrap{
+    align-items:flex-start;
+    flex-direction:column;
+  }
+
+  .qa-block{
+    grid-template-columns:44px 1fr;
+    padding:16px;
+    margin-left:10px;
+    margin-right:10px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="community-shell">
+
+  <header class="community-title">
+    <h1>커뮤니티</h1>
+    <p>타임스미디어의 최신 소식과 다양한 수강생 이야기를 만나보세요.</p>
+  </header>
+
+  <!-- 1. 1차 메뉴 -->
+  <nav class="primary-menu" data-group="primary">
+    <button type="button">공지사항</button>
+    <button type="button">보도자료</button>
+    <button type="button">자주 묻는 질문 (FAQ)</button>
+    <button type="button" class="active">Q&amp;A</button>
+    <button type="button">졸업생 후기</button>
+  </nav>
+
+  <!-- 2. 2차 메뉴 -->
+  <nav class="secondary-menu" data-group="secondary">
+    <button type="button">전체보기</button>
+    <button type="button" class="active">TESOL</button>
+    <button type="button">정통통역번역교육</button>
+    <button type="button">프롬프트 교육</button>
+    <button type="button">AI 윤리교육</button>
+    <button type="button">AI번역 교육</button>
+    <button type="button">AI강사과정</button>
+  </nav>
+
+  <!-- 3. 3차 메뉴 -->
+  <div class="tertiary-wrap">
+    <div class="tertiary-label">SUB CATEGORY</div>
+    <nav class="tertiary-menu" data-group="tertiary">
+      <button type="button" class="active">전체보기</button>
+      <button type="button">설명회</button>
+      <button type="button">취업</button>
+      <button type="button">레벨테스트</button>
+      <button type="button">강사관련</button>
+      <button type="button">수업관련</button>
+      <button type="button">수업료</button>
+    </nav>
+  </div>
+
+  <div class="qa-toolbar">
+    <button type="button" class="btn-write" onclick="openQaWrite()">✏ Q&amp;A 쓰기</button>
+  </div>
+
+  <section class="qa-board">
+    <div class="qa-head">
+      <div class="no">번호</div>
+      <div>분류</div>
+      <div>제목</div>
+      <div>작성자</div>
+      <div>작성일</div>
+      <div>조회</div>
+      <div>파일</div>
+    </div>
+
+    <div class="qa-row" onclick="toggleQa('qa1')">
+      <div class="no">12</div>
+      <div class="category-cell">
+        <span class="cat big">교육</span><span>→</span>
+        <span class="cat mid">신청</span><span>→</span>
+        <span class="cat small">일정</span>
+      </div>
+      <div class="title-cell">교육 신청 후 일정 변경이 가능한가요?</div>
+      <div>김지현</div>
+      <div>2026.07.06</div>
+      <div class="views">128</div>
+      <div class="file">📎 2</div>
+    </div>
+
+    <div class="qa-detail" id="qa1">
+      <div class="qa-block question">
+        <div class="qa-icon">❓</div>
+        <div class="qa-content">
+          <div class="qa-content-header">
+            <h3>Q 질문</h3>
+            <span class="attach-inline">📎 교육일정표.pdf · 신청서.docx</span>
+          </div>
+          <p>교육을 신청했는데 내부 일정이 변경되어 기존 신청일을 다른 날짜로 옮길 수 있는지 문의드립니다.</p>
+        </div>
+      </div>
+
+      <div class="qa-block answer">
+        <div class="qa-icon">💬</div>
+        <div class="qa-content">
+          <div class="qa-content-header">
+            <h3>A 답변</h3>
+            <span class="inline-info">관리자 · 2026.07.06</span>
+          </div>
+          <p>교육 시작 전이라면 일정 변경이 가능하며, 변경 희망일을 알려주시면 담당자 확인 후 가능한 날짜를 안내드립니다.</p>
+        </div>
+      </div>
+
+      <div class="qa-actions">
+        <button type="button">첨부 확인</button>
+        <button type="button">답변 수정</button>
+      </div>
+    </div>
+
+    <div class="qa-row" onclick="toggleQa('qa2')">
+      <div class="no">11</div>
+      <div class="category-cell">
+        <span class="cat big">기관</span><span>→</span>
+        <span class="cat mid">단체</span><span>→</span>
+        <span class="cat small">절차</span>
+      </div>
+      <div class="title-cell">기관 단체 신청 시 별도 절차가 있나요?</div>
+      <div>이서연</div>
+      <div>2026.07.05</div>
+      <div class="views">94</div>
+      <div class="file">📎 1</div>
+    </div>
+
+    <div class="qa-detail" id="qa2">
+      <div class="qa-block question">
+        <div class="qa-icon">❓</div>
+        <div class="qa-content">
+          <div class="qa-content-header">
+            <h3>Q 질문</h3>
+            <span class="attach-inline">📎 단체신청서.xlsx</span>
+          </div>
+          <p>직원 20명 단체 교육을 신청하려고 하는데 개인 신청과 다른 절차나 준비 서류가 있는지 궁금합니다.</p>
+        </div>
+      </div>
+      <div class="qa-block answer">
+        <div class="qa-icon">💬</div>
+        <div class="qa-content">
+          <div class="qa-content-header">
+            <h3>A 답변</h3>
+            <span class="inline-info">관리자 · 2026.07.05</span>
+          </div>
+          <p>단체 신청은 담당자 정보와 참여 인원 명단 확인 후 별도 일정 협의를 진행합니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="qa-row" onclick="toggleQa('qa3')">
+      <div class="no">10</div>
+      <div class="category-cell">
+        <span class="cat big">자격</span><span>→</span>
+        <span class="cat mid">발급</span><span>→</span>
+        <span class="cat small">기준</span>
+      </div>
+      <div class="title-cell">수료증과 자격증 발급 기준이 궁금합니다.</div>
+      <div>박민수</div>
+      <div>2026.07.03</div>
+      <div class="views">217</div>
+      <div class="file">—</div>
+    </div>
+
+    <div class="qa-detail" id="qa3">
+      <div class="qa-block question">
+        <div class="qa-icon">❓</div>
+        <div class="qa-content">
+          <div class="qa-content-header">
+            <h3>Q 질문</h3>
+          </div>
+          <p>교육을 모두 들으면 수료증과 자격증이 동시에 발급되는지, 각각 별도 기준이 있는지 알고 싶습니다.</p>
+        </div>
+      </div>
+      <div class="qa-block answer">
+        <div class="qa-icon">💬</div>
+        <div class="qa-content">
+          <div class="qa-content-header">
+            <h3>A 답변</h3>
+            <span class="inline-info">관리자 · 2026.07.04</span>
+          </div>
+          <p>수료증은 교육 이수 기준으로, 자격증은 별도 검정 기준을 충족한 경우 발급됩니다.</p>
+        </div>
+      </div>
+    </div>
+
+  </section>
+</div>
+
+<!-- Q&A 글쓰기 모달 -->
+<div class="qa-write-overlay" id="qaWriteOverlay" onclick="handleOverlayClick(event)">
+  <div class="qa-write-modal">
+    <div class="qa-write-head">
+      <h2>Q&amp;A 쓰기</h2>
+      <button type="button" class="qa-write-close" onclick="closeQaWrite()">&times;</button>
+    </div>
+    <form id="qaWriteForm" onsubmit="submitQaWrite(event)">
+      <div class="qa-field qa-field-row">
+        <div>
+          <label>대분류</label>
+          <input type="text" id="qaBig" placeholder="예: 교육" required>
+        </div>
+        <div>
+          <label>중분류</label>
+          <input type="text" id="qaMid" placeholder="예: 신청" required>
+        </div>
+        <div>
+          <label>소분류</label>
+          <input type="text" id="qaSmall" placeholder="예: 일정" required>
+        </div>
+      </div>
+      <div class="qa-field">
+        <label>제목</label>
+        <input type="text" id="qaTitle" placeholder="제목을 입력해 주세요" required>
+      </div>
+      <div class="qa-field">
+        <label>작성자</label>
+        <input type="text" id="qaAuthor" placeholder="이름을 입력해 주세요" required>
+      </div>
+      <div class="qa-field">
+        <label>내용</label>
+        <textarea id="qaContent" placeholder="문의 내용을 입력해 주세요" required></textarea>
+      </div>
+      <div class="qa-field">
+        <label>첨부파일</label>
+        <input type="file" id="qaFiles" multiple>
+      </div>
+      <div class="qa-write-footer">
+        <button type="button" class="btn-cancel" onclick="closeQaWrite()">취소</button>
+        <button type="submit" class="btn-submit">등록하기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function toggleQa(id){
+  document.querySelectorAll(".qa-detail").forEach(function(el){
+    if(el.id !== id) el.classList.remove("open");
+  });
+  document.getElementById(id).classList.toggle("open");
+}
+
+/* 1, 2, 3 메뉴 실제 클릭 상태 변경 */
+document.querySelectorAll("[data-group]").forEach(function(group){
+  group.querySelectorAll("button").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      group.querySelectorAll("button").forEach(function(b){
+        b.classList.remove("active");
+      });
+      btn.classList.add("active");
+    });
+  });
+});
+
+/* Q&A 글쓰기 */
+var qaNextNo = 13;
+var qaNextId = 4;
+
+function openQaWrite(){
+  document.getElementById("qaWriteOverlay").classList.add("open");
+}
+
+function closeQaWrite(){
+  document.getElementById("qaWriteOverlay").classList.remove("open");
+  document.getElementById("qaWriteForm").reset();
+}
+
+function handleOverlayClick(event){
+  if(event.target.id === "qaWriteOverlay"){
+    closeQaWrite();
+  }
+}
+
+document.addEventListener("keydown", function(event){
+  if(event.key === "Escape" && document.getElementById("qaWriteOverlay").classList.contains("open")){
+    closeQaWrite();
+  }
+});
+
+function todayString(){
+  var d = new Date();
+  var y = d.getFullYear();
+  var m = String(d.getMonth() + 1).padStart(2, "0");
+  var day = String(d.getDate()).padStart(2, "0");
+  return y + "." + m + "." + day;
+}
+
+function escapeHtml(str){
+  var div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function submitQaWrite(event){
+  event.preventDefault();
+
+  var big = document.getElementById("qaBig").value.trim();
+  var mid = document.getElementById("qaMid").value.trim();
+  var small = document.getElementById("qaSmall").value.trim();
+  var title = document.getElementById("qaTitle").value.trim();
+  var author = document.getElementById("qaAuthor").value.trim();
+  var content = document.getElementById("qaContent").value.trim();
+  var files = document.getElementById("qaFiles").files;
+
+  var id = "qa" + qaNextId;
+  var no = qaNextNo;
+  var date = todayString();
+  var fileLabel = files.length > 0 ? ("📎 " + files.length) : "—";
+  var attachInline = "";
+  if(files.length > 0){
+    var names = [];
+    for(var i = 0; i < files.length; i++){
+      names.push(files[i].name);
+    }
+    attachInline = '<span class="attach-inline">📎 ' + escapeHtml(names.join(" · ")) + '</span>';
+  }
+
+  var row = document.createElement("div");
+  row.className = "qa-row";
+  row.setAttribute("onclick", "toggleQa('" + id + "')");
+  row.innerHTML =
+    '<div class="no">' + no + '</div>' +
+    '<div class="category-cell">' +
+      '<span class="cat big">' + escapeHtml(big) + '</span><span>→</span>' +
+      '<span class="cat mid">' + escapeHtml(mid) + '</span><span>→</span>' +
+      '<span class="cat small">' + escapeHtml(small) + '</span>' +
+    '</div>' +
+    '<div class="title-cell">' + escapeHtml(title) + '</div>' +
+    '<div>' + escapeHtml(author) + '</div>' +
+    '<div>' + date + '</div>' +
+    '<div class="views">0</div>' +
+    '<div class="file">' + fileLabel + '</div>';
+
+  var detail = document.createElement("div");
+  detail.className = "qa-detail";
+  detail.id = id;
+  detail.innerHTML =
+    '<div class="qa-block question">' +
+      '<div class="qa-icon">❓</div>' +
+      '<div class="qa-content">' +
+        '<div class="qa-content-header">' +
+          '<h3>Q 질문</h3>' +
+          attachInline +
+        '</div>' +
+        '<p>' + escapeHtml(content) + '</p>' +
+      '</div>' +
+    '</div>' +
+    '<div class="qa-block answer pending">' +
+      '<div class="qa-icon">💬</div>' +
+      '<div class="qa-content">' +
+        '<div class="qa-content-header">' +
+          '<h3>A 답변</h3>' +
+          '<span class="inline-info">답변 대기중</span>' +
+        '</div>' +
+        '<p>담당자가 확인 후 답변을 등록할 예정입니다.</p>' +
+      '</div>' +
+    '</div>';
+
+  var board = document.querySelector(".qa-board");
+  var firstRow = board.querySelector(".qa-row");
+  if(firstRow){
+    board.insertBefore(row, firstRow);
+    board.insertBefore(detail, firstRow);
+  } else {
+    board.appendChild(row);
+    board.appendChild(detail);
+  }
+
+  qaNextNo++;
+  qaNextId++;
+
+  closeQaWrite();
+}
+</script>
+</body>
+</html>
